@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/estilo.css?v=5">
+  <link rel="stylesheet" href="assets/css/estilo.css?v=6">
 </head>
 <body>
   <header class="barra">
@@ -33,6 +33,10 @@
           <span class="icono-play" id="icono-play" hidden>▶</span>
         </button>
         <button type="button" class="sonido" id="sonido" hidden>🔊 Toca para activar el sonido</button>
+        <div class="aviso-video" id="aviso-video" hidden>
+          <p>No pudimos cargar el video.</p>
+          <button type="button" class="boton" id="aviso-video-boton">Volver a cargar</button>
+        </div>
         <div class="progreso" id="progreso" hidden><span id="progreso-barra"></span></div>
 
         <form class="puerta" id="puerta" novalidate>
@@ -129,7 +133,7 @@
       </section>
 
       <!-- 4. Testimonios -->
-      <section class="testimonios">
+      <section class="testimonios" id="testimonios">
         <p class="eyebrow">Testimonios</p>
         <h2>Lo que dicen quienes ya lo tienen</h2>
         <div class="carrusel">
@@ -142,7 +146,7 @@
       </section>
 
       <!-- 5. Garantía y dudas -->
-      <section class="garantia">
+      <section class="garantia" id="garantia">
         <div class="garantia-sello">7<span>días</span></div>
         <div>
           <h2>Garantía de 7 días</h2>
@@ -150,7 +154,7 @@
         </div>
       </section>
 
-      <section class="faq">
+      <section class="faq" id="preguntas">
         <h2>Preguntas frecuentes</h2>
         <details><summary>¿Es un pago único?</summary><p>Sí. Pagas una vez y el acceso es tuyo de por vida, sin suscripciones ni renovaciones.</p></details>
         <details><summary>¿Los cursos nuevos están incluidos?</summary><p>Sí. Cada formación nueva que produzca Coach Estético se suma a tu cuenta sin costo extra.</p></details>
@@ -159,9 +163,9 @@
         <details><summary>¿Qué no incluye?</summary><p>Incluye solo las formaciones producidas por Coach Estético. No incluye eventos presenciales ni formaciones de terceros invitados que no formen parte del catálogo oficial.</p></details>
       </section>
 
-      <section class="cierre">
+      <section class="cierre" id="cierre">
         <h2>“Todo Coach Estético en tus manos de por vida”</h2>
-        <a class="boton boton-grande" href="#precio">Quiero Lifetime</a>
+        <a class="boton boton-grande" id="cierre-boton" href="#precio">Quiero Lifetime</a>
         <a class="enlace-wsp" id="wsp-cierre" target="_blank" rel="noopener">¿Tienes dudas? Escríbenos por WhatsApp</a>
       </section>
     </div>
@@ -177,10 +181,10 @@
 
   <div class="barra-fija" id="barra-fija" hidden>
     <div><span class="barra-fija-precio" id="barra-fija-precio"></span><span class="barra-fija-sub">Oferta Lifetime</span></div>
-    <a class="boton" href="#precio">Quiero Lifetime</a>
+    <a class="boton" id="barra-fija-boton" href="#precio">Quiero Lifetime</a>
   </div>
 
-  <script src="assets/js/config.js?v=5"></script>
-  <script src="assets/js/landing.js?v=5"></script>
+  <script src="assets/js/config.js?v=6"></script>
+  <script src="assets/js/landing.js?v=6"></script>
 </body>
 </html>

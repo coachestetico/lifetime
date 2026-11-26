@@ -1,9 +1,11 @@
 /* Landing de venta Lifetime: formulario antes del video, video sin adelantar, oferta al terminar
-   y seguimiento de cada paso en la planilla. */
+   y seguimiento de TODO en la planilla: desde la primera visita (antes de registrarse) hasta cada botón. */
 (function () {
   const $ = id => document.getElementById(id);
-  const CLAVE = "lifetime:datos";
-  const PRUEBA = new URLSearchParams(location.search).get("prueba"); // ?prueba=oferta abre la oferta sin ver el video
+  const CLAVE = "lifetime:datos";          // la persona registrada
+  const CLAVE_VISITA = "lifetime:visitante"; // el navegador, desde la primera visita
+  const PRUEBA = new URLSearchParams(location.search).get("prueba"); // ?prueba no guarda nada; ?prueba=oferta abre la oferta
+  const INICIO = Date.now();
 
   const PAISES = [
     ["AR", "Argentina", "+54"], ["UY", "Uruguay", "+598"], ["CL", "Chile", "+56"], ["PY", "Paraguay", "+595"],
@@ -20,9 +22,9 @@
     "America/El_Salvador": "SV", "America/Guatemala": "GT", "America/Santo_Domingo": "DO", "America/Puerto_Rico": "PR",
     "America/Havana": "CU", "Europe/Madrid": "ES", "Atlantic/Canary": "ES", "Europe/Rome": "IT", "America/Sao_Paulo": "BR"
   };
+  function zonaHoraria() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
   function paisPorZona() {
-    let z = "";
-    try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* sin zona */ }
+    const z = zonaHoraria();
     if (z.startsWith("America/Argentina") || z === "America/Buenos_Aires") return "AR";
     if (ZONAS[z]) return ZONAS[z];
     if (/^America\/(Mexico_City|Cancun|Merida|Monterrey|Chihuahua|Hermosillo|Mazatlan|Tijuana|Bahia_Banderas)$/.test(z)) return "MX";
@@ -30,22 +32,44 @@
     return "";
   }
 
-  /* ---------- Datos guardados en este navegador ---------- */
-  let datos = leer();
-  function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || null; } catch (e) { return null; } }
-  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* sin almacenamiento */ } }
+  /* ---------- Quién es ---------- */
+  function leer(clave) { try { return JSON.parse(localStorage.getItem(clave)) || null; } catch (e) { return null; } }
+  function escribir(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ } }
+  function nuevoId() {
+    const azar = window.crypto && crypto.getRandomValues
+      ? Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join("")
+      : String(Math.random()).slice(2) + Date.now().toString(36);
+    return azar.slice(0, 12);
+  }
+  let datos = leer(CLAVE);
+  function guardar() { escribir(CLAVE, datos); }
 
-  function origen() {
+  /* El mismo id desde la primera visita: así se ve qué hizo antes de registrarse. */
+  let visitante = leer(CLAVE_VISITA);
+  if (!visitante || !visitante.id) visitante = { id: (datos && datos.id) || nuevoId(), primera: Date.now(), visitas: 0 };
+  visitante.visitas = (visitante.visitas || 0) + 1;
+
+  const ua = navigator.userAgent || "";
+  const dispositivo = /iPad|Tablet/i.test(ua) ? "tablet" : /Mobi|Android|iPhone/i.test(ua) ? "celular" : "computadora";
+  const navegador = /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua) ? "Facebook"
+    : /WhatsApp/i.test(ua) ? "WhatsApp" : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? "TikTok" : "Navegador";
+
+  function origenActual() {
     const p = new URLSearchParams(location.search);
     const o = {};
-    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "src", "ref"].forEach(k => { if (p.get(k)) o[k] = p.get(k); });
-    if (document.referrer) o.referrer = document.referrer.slice(0, 120);
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "ref"].forEach(k => { if (p.get(k)) o[k] = p.get(k).slice(0, 100); });
+    if (p.get("fbclid")) o.fbclid = "sí";
+    if (p.get("gclid")) o.gclid = "sí";
+    if (document.referrer && !document.referrer.startsWith(location.origin)) o.referrer = document.referrer.slice(0, 120);
     return o;
   }
+  const ORIGEN = origenActual();
+  if (!visitante.origen && Object.keys(ORIGEN).length) visitante.origen = ORIGEN; // de dónde vino la primera vez
+  escribir(CLAVE_VISITA, visitante);
 
   /* ---------- Envío a la planilla ---------- */
   function enviar(cuerpo, alSalir) {
-    if (!CONFIG.registroUrl) { console.info("[planilla]", cuerpo); return; }
+    if (!CONFIG.registroUrl || PRUEBA) { console.info("[planilla]", cuerpo); return; }
     const texto = JSON.stringify(cuerpo);
     if (alSalir && navigator.sendBeacon) {
       navigator.sendBeacon(CONFIG.registroUrl, new Blob([texto], { type: "text/plain;charset=utf-8" }));
@@ -54,9 +78,33 @@
     fetch(CONFIG.registroUrl, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: texto })
       .catch(() => { /* sin conexión: no frena la página */ });
   }
+  function idActual() { return (datos && datos.id) || visitante.id; }
   function evento(nombre, extra = {}, alSalir = false) {
-    if (!datos || !datos.id || PRUEBA) return;
-    enviar({ tipo: "evento", id: datos.id, evento: nombre, segundo: Math.round(maxVisto), porcentaje: porcentaje(), region, ...extra }, alSalir);
+    enviar({
+      tipo: "evento", id: idActual(), evento: nombre, segundo: Math.round(maxVisto), porcentaje: porcentaje(), region,
+      registrado: Boolean(datos && datos.id), ...extra
+    }, alSalir);
+    pixel(nombre, extra);
+  }
+
+  /* ---------- Píxel de Meta (se activa poniendo el número en CONFIG.metaPixel) ---------- */
+  const PIXEL = {
+    registro: ["track", "Lead"], vio_oferta: ["track", "ViewContent"], clic_pago: ["track", "InitiateCheckout"],
+    clic_whatsapp: ["track", "Contact"], vio_completo: ["trackCustom", "VioElVideo"], empezo_video: ["trackCustom", "EmpezoElVideo"]
+  };
+  function cargarPixel() {
+    if (!CONFIG.metaPixel || PRUEBA) return;
+    /* Código estándar de Meta */
+    !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", CONFIG.metaPixel);
+    window.fbq("track", "PageView");
+  }
+  function pixel(nombre, extra) {
+    if (!window.fbq || !PIXEL[nombre]) return;
+    const [modo, evMeta] = PIXEL[nombre];
+    const valor = { content_name: "Lifetime", content_category: "membresia" };
+    if (nombre === "clic_pago" && extra && extra.plan) valor.content_ids = [extra.plan];
+    window.fbq(modo, evMeta, valor, { eventID: idActual() + "-" + nombre });
   }
 
   /* ---------- Textos de arriba ---------- */
@@ -76,10 +124,6 @@
     regionPropia = completa(r) ? r : "USD";
     region = regionPropia;
     pintarPrecio();
-  }
-
-  function linkWhatsapp() {
-    return CONFIG.whatsapp[region === "EUR" ? "general" : region] || CONFIG.whatsapp[regionPropia] || CONFIG.whatsapp.general;
   }
 
   function pintarPrecio() {
@@ -113,12 +157,22 @@
     $("otro-pais").hidden = regionPropia === "USD";
     $("otro-pais").textContent = region === "USD" ? `Volver a mi precio (${regiones[regionPropia].precio})` : "¿Pagas desde otro país? Ver el precio en dólares";
 
-    $("wsp").href = linkWhatsapp();
-    $("wsp-cierre").href = linkWhatsapp();
+    /* Dudas: el mismo WhatsApp para todos. Los de pago (cuotas, bolívares) van en los botones de cada país. */
+    $("wsp").href = CONFIG.whatsapp.general;
+    $("wsp-cierre").href = CONFIG.whatsapp.general;
   }
-  $("otro-pais").addEventListener("click", () => { region = region === "USD" ? regionPropia : "USD"; pintarPrecio(); });
+  $("otro-pais").addEventListener("click", () => {
+    region = region === "USD" ? regionPropia : "USD";
+    pintarPrecio();
+    evento("cambio_de_precio", { a: region });
+  });
   [["wsp", "flotante"], ["wsp-cierre", "cierre"]].forEach(([id, lugar]) =>
     $(id).addEventListener("click", () => evento("clic_whatsapp", { lugar }, true)));
+  /* Botones que llevan al precio */
+  [["ver-oferta", "botón ver la oferta"], ["barra-fija-boton", "barra fija"], ["cierre-boton", "cierre"]].forEach(([id, lugar]) => {
+    const b = $(id);
+    if (b) b.addEventListener("click", () => evento("clic_quiero_lifetime", { lugar }));
+  });
 
   /* ---------- Cupos: arrancan el lunes (hora Argentina) y bajan durante la semana ---------- */
   function pintarCupos() {
@@ -158,6 +212,11 @@
     });
   }
 
+  /* Preguntas frecuentes: cuál abre cada uno */
+  document.querySelectorAll(".faq details").forEach(d => d.addEventListener("toggle", () => {
+    if (d.open) evento("abrio_pregunta", { pregunta: d.querySelector("summary").textContent.trim() });
+  }));
+
   /* ---------- Mostrar la oferta ---------- */
   function abrirOferta(porVideo) {
     const yaEstaba = !$("oferta").hidden;
@@ -166,24 +225,32 @@
     $("barra-fija").hidden = false;
     document.body.classList.add("con-barra");
     if (yaEstaba) return;
-    if (datos && !datos.oferta) { datos.oferta = true; guardar(); evento("vio_oferta"); }
+    if (datos && !datos.oferta) { datos.oferta = true; guardar(); evento("vio_oferta", { como: porVideo ? "al terminar el video" : "al volver" }); }
     if (porVideo) setTimeout(() => $("precio").scrollIntoView({ behavior: "smooth" }), 400);
     observar();
   }
 
+  /* Hasta dónde baja: cada sección se avisa una sola vez */
   let observado = false;
   function observar() {
     if (observado || !("IntersectionObserver" in window)) return;
     observado = true;
+    const nombres = { precio: "bajo_a_la_oferta", catalogo: "bajo_al_catalogo", testimonios: "vio_testimonios", garantia: "vio_garantia", preguntas: "vio_preguntas", cierre: "llego_al_final" };
     const vistos = new Set();
     const io = new IntersectionObserver(entradas => entradas.forEach(e => {
       if (!e.isIntersecting || vistos.has(e.target.id)) return;
       vistos.add(e.target.id);
-      evento(e.target.id === "precio" ? "bajo_a_la_oferta" : "bajo_al_catalogo");
+      evento(nombres[e.target.id]);
     }), { threshold: 0.35 });
-    io.observe($("precio"));
-    io.observe($("catalogo"));
+    Object.keys(nombres).forEach(id => { if ($(id)) io.observe($(id)); });
   }
+
+  /* Cuánto bajó en la página (máximo, en %) */
+  let scrollMax = 0;
+  window.addEventListener("scroll", () => {
+    const alto = document.documentElement.scrollHeight - innerHeight;
+    if (alto > 0) scrollMax = Math.max(scrollMax, Math.min(100, Math.round(scrollY / alto * 100)));
+  }, { passive: true });
 
   /* ---------- Video de YouTube sin adelantar ---------- */
   let reproductor = null;
@@ -193,6 +260,7 @@
   let hitos = new Set();
   let ultimoGuardado = 0;
   let quierePlay = false;
+  let pausadoPorPersona = false;
 
   function porcentaje() { return duracion ? Math.min(100, Math.round(maxVisto / duracion * 100)) : 0; }
 
@@ -211,8 +279,10 @@
             const jugando = e.data === YT.PlayerState.PLAYING;
             $("icono-play").hidden = jugando || e.data === YT.PlayerState.BUFFERING || e.data === -1;
             if (jugando && !duracion) duracion = reproductor.getDuration() || 0;
+            if (jugando && pausadoPorPersona) { pausadoPorPersona = false; evento("reanudo"); }
             if (e.data === YT.PlayerState.ENDED) terminar();
-          }
+          },
+          onError: e => { evento("error_video", { detalle: "YouTube: error " + e.data }); $("aviso-video").hidden = false; }
         }
       });
     };
@@ -225,7 +295,16 @@
     quierePlay = true;
     $("capa-video").hidden = false;
     $("progreso").hidden = false;
-    if (!listo) return;
+    if (!listo) {
+      /* Si YouTube no carga (pasa en algunos navegadores de Instagram/Facebook), avisa y lo registra */
+      setTimeout(() => {
+        if (listo) return;
+        $("aviso-video").hidden = false;
+        evento("error_video", { detalle: "YouTube no cargó en 20 s" });
+      }, 20000);
+      return;
+    }
+    $("aviso-video").hidden = true;
     const desde = datos && datos.segundo && datos.segundo < duracion - 5 ? datos.segundo : 0;
     if (desde) reproductor.seekTo(desde, true);
     reproductor.unMute();
@@ -234,17 +313,21 @@
     // Si el navegador no deja arrancar con sonido, arranca mudo y pide un toque.
     setTimeout(() => {
       if (reproductor.getPlayerState() !== YT.PlayerState.PLAYING) { reproductor.mute(); reproductor.playVideo(); }
-      if (reproductor.isMuted()) $("sonido").hidden = false;
+      if (reproductor.isMuted()) { $("sonido").hidden = false; evento("arranco_sin_sonido"); }
     }, 1500);
   }
 
-  $("sonido").addEventListener("click", () => { reproductor.unMute(); reproductor.setVolume(100); reproductor.playVideo(); $("sonido").hidden = true; });
+  $("sonido").addEventListener("click", () => {
+    reproductor.unMute(); reproductor.setVolume(100); reproductor.playVideo(); $("sonido").hidden = true;
+    evento("activo_sonido");
+  });
   $("capa-video").addEventListener("click", () => {
     if (!listo) return;
-    if (reproductor.isMuted()) { reproductor.unMute(); $("sonido").hidden = true; return; }
-    if (reproductor.getPlayerState() === YT.PlayerState.PLAYING) { reproductor.pauseVideo(); evento("pauso"); }
+    if (reproductor.isMuted()) { reproductor.unMute(); $("sonido").hidden = true; evento("activo_sonido"); return; }
+    if (reproductor.getPlayerState() === YT.PlayerState.PLAYING) { reproductor.pauseVideo(); pausadoPorPersona = true; evento("pauso"); }
     else reproductor.playVideo();
   });
+  $("aviso-video-boton").addEventListener("click", () => { evento("recargo_por_video"); location.reload(); });
 
   function terminar() {
     maxVisto = duracion || maxVisto;
@@ -252,6 +335,7 @@
     abrirOferta(true);
   }
 
+  const HITOS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
   setInterval(() => {
     if (!listo || !reproductor.getCurrentTime) return;
     const t = reproductor.getCurrentTime() || 0;
@@ -261,7 +345,7 @@
     if (!datos) return;
 
     const p = porcentaje();
-    [10, 25, 50, 75, 90].forEach(h => {
+    HITOS.forEach(h => {
       if (p >= h && !hitos.has(h)) { hitos.add(h); if (!(datos.hitos || []).includes(h)) evento("progreso", { hito: h }); }
     });
     datos.hitos = Array.from(new Set([...(datos.hitos || []), ...hitos]));
@@ -270,12 +354,13 @@
     if (Date.now() - ultimoGuardado > 4000) { datos.segundo = Math.floor(t); datos.max = Math.max(datos.max || 0, Math.floor(maxVisto)); ultimoGuardado = Date.now(); guardar(); }
   }, 1000);
 
-  // Al salir o cambiar de app: guarda hasta dónde vio.
-  let ultimoEnviado = -1;
+  // Al salir o cambiar de app: cuánto vio, cuánto tiempo estuvo y hasta dónde bajó.
+  let ultimaSalida = { visto: -1, tiempo: 0 };
   function alSalir() {
-    if (!datos || Math.round(maxVisto) === ultimoEnviado) return;
-    ultimoEnviado = Math.round(maxVisto);
-    evento("salio", {}, true);
+    const tiempo = Math.round((Date.now() - INICIO) / 1000);
+    if (Math.round(maxVisto) === ultimaSalida.visto && tiempo - ultimaSalida.tiempo < 10) return;
+    ultimaSalida = { visto: Math.round(maxVisto), tiempo };
+    evento("salio", { segundosEnPagina: tiempo, scrollMax }, true);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") alSalir(); });
   window.addEventListener("pagehide", alSalir);
@@ -295,7 +380,14 @@
   }
   select.value = paisPorZona() || "AR";
   pintarCodigo();
-  select.addEventListener("change", () => { pintarCodigo(); fijarPais(select.value); });
+  select.addEventListener("change", () => { pintarCodigo(); fijarPais(select.value); evento("cambio_pais_formulario", { pais: select.value }); });
+
+  let empezoFormulario = false;
+  ["nombre", "pais", "telefono"].forEach(id => $(id).addEventListener("focus", () => {
+    if (empezoFormulario) return;
+    empezoFormulario = true;
+    evento("empezo_formulario", { campo: id });
+  }));
 
   $("puerta").addEventListener("submit", e => {
     e.preventDefault();
@@ -303,18 +395,25 @@
     const nombre = f.nombre.value.trim();
     const telefono = f.telefono.value.replace(/[^\d]/g, "");
     const error = $("error");
-    if (nombre.length < 2) { error.textContent = "Escribe tu nombre."; error.hidden = false; f.nombre.focus(); return; }
-    if (telefono.length < 6) { error.textContent = "Escribe tu WhatsApp con código de área."; error.hidden = false; f.telefono.focus(); return; }
+    if (nombre.length < 2) { error.textContent = "Escribe tu nombre."; error.hidden = false; f.nombre.focus(); evento("error_formulario", { campo: "nombre" }); return; }
+    if (telefono.length < 6) { error.textContent = "Escribe tu WhatsApp con código de área."; error.hidden = false; f.telefono.focus(); evento("error_formulario", { campo: "telefono" }); return; }
     error.hidden = true;
     if (f.web.value) return; // robot
 
     const pais = select.value;
     const codigo = (PAISES.find(p => p[0] === pais) || [])[2] || "";
-    const azar = crypto.getRandomValues ? Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join("") : String(Math.random()).slice(2);
-    datos = { id: azar.slice(0, 12), nombre, pais, codigo: codigo === "+" ? "" : codigo, telefono, origen: origen(), registro: Date.now() };
+    datos = {
+      id: visitante.id, nombre, pais, codigo: codigo === "+" ? "" : codigo, telefono,
+      origen: Object.keys(ORIGEN).length ? ORIGEN : (visitante.origen || {}), registro: Date.now()
+    };
     guardar();
     fijarPais(pais);
-    if (!PRUEBA) enviar({ tipo: "registro", ...datos, region, zona: Intl.DateTimeFormat().resolvedOptions().timeZone || "" });
+    enviar({
+      tipo: "registro", ...datos, region, zona: zonaHoraria(), dispositivo, navegador,
+      primeraVisita: visitante.primera, visitas: visitante.visitas, origenPrimero: visitante.origen || {},
+      segundosHastaRegistro: Math.round((Date.now() - INICIO) / 1000)
+    });
+    pixel("registro", {});
     $("puerta").hidden = true;
     reproducir();
   });
@@ -323,6 +422,7 @@
   pintarCupos();
   pintarCatalogo();
   cargarYoutube();
+  cargarPixel();
 
   if (datos && datos.id) {
     // Ya se registró antes: no vuelve a pedir datos.
@@ -336,12 +436,14 @@
     $("continuar-boton").addEventListener("click", () => {
       if (datos.completo) datos.segundo = 0;
       $("continuar").hidden = true;
+      evento("siguio_viendo");
       reproducir();
     });
-    evento("volvio");
+    evento("volvio", { visitas: visitante.visitas, dispositivo, navegador, origen: ORIGEN });
     if (datos.oferta || datos.completo) abrirOferta(false);
   } else {
     fijarPais(select.value);
+    evento("visita", { visitas: visitante.visitas, dispositivo, navegador, origen: ORIGEN, zona: zonaHoraria() });
   }
   if (PRUEBA === "oferta") abrirOferta(false);
 })();

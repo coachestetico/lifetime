@@ -14,11 +14,17 @@ const CONFIG = {
   /* Cupos a este precio: arrancan cada lunes en "total" y bajan durante la semana hasta "minimo". */
   cupos: { total: 30, minimo: 4 },
 
+  /* PENDIENTE: son los de Life+; cambiarlos por los de Lifetime.
+     general = dudas (botón flotante y cierre, para todos los países)
+     AR / VE = los botones de pago de esos países (6 cuotas con Mercado Pago / bolívares), en "regiones" */
   whatsapp: {
-    general: "https://wa.link/ol9o00",   // PENDIENTE: son los de Life+; cambiarlos por los de Lifetime
+    general: "https://wa.link/ol9o00",
     AR: "https://wa.link/mdy1qb",
     VE: "https://wa.link/rbbk5h"
   },
+
+  /* Píxel de Meta: el número del píxel (no es una clave). Vacío = no se carga. */
+  metaPixel: "",
 
   /* Precio según el país que elige en el formulario: Argentina = AR, Venezuela = VE, España = EUR, el resto = USD.
      Cada plan es un botón. Si una región queda sin precio o sin planes, ve la de dólares. */

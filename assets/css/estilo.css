@@ -280,3 +280,13 @@ body.con-barra .wsp-flotante { bottom: 76px; }
   body.con-barra .wsp-flotante { bottom: 80px; }
   .sonido { font-size: 15px; padding: 14px 18px; }
 }
+
+/* Aviso si el video no carga */
+.aviso-video {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: 14px; padding: 16px;
+  background: rgba(47, 7, 13, 0.92); color: #fff; text-align: center; font-weight: 700;
+}
+/* En celular, el WhatsApp flotante no tapa la línea de privacidad del formulario */
+@media (max-width: 600px) {
+  .privado { padding-inline: 44px; }
+}
