@@ -32,25 +32,32 @@ const CONFIG = {
     USD: {
       lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF",
       planes: [
-        { boton: "Quiero Lifetime · USD 1.228", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
+        { boton: "Quiero Lifetime · USD 1.228", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" },
+        { boton: "💬 Tengo una duda · WhatsApp", pago: "https://wa.link/n2fzz1" }
       ],
-      nota: "Pago seguro por Hotmart. Puedes pagar con tarjeta en cuotas según tu país. El acceso te llega al correo."
+      nota: "Pago seguro por Hotmart. Puedes pagar con tarjeta en cuotas según tu país. El acceso te llega al correo.",
+      /* Recuadro "Si compraras el catálogo curso por curso" (las regiones sin "ahorro" usan este) */
+      ahorro: { valor: "USD 5.505", pie: "Con la oferta, cada formación te sale menos de USD 16. Y todo lo nuevo entra sin costo." }
     },
     EUR: {
       lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "Hotmart te muestra el importe en euros de tu país",
       planes: [
-        { boton: "Quiero Lifetime", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
+        { boton: "Quiero Lifetime", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" },
+        { boton: "💬 Tengo una duda · WhatsApp", pago: "https://wa.link/n2fzz1" }
       ],
       nota: "Pago seguro por Hotmart: ves el importe final en euros antes de pagar. El acceso te llega al correo."
     },
     AR: {
-      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o $ 1.960.000 en pesos: 6 cuotas sin interés de $ 326.667 con Mercado Pago",
+      /* Todo en pesos: sin dólares en ningún lado (sinDolares oculta "Ver el precio en dólares").
+         Precio regular y catálogo = los valores en USD del video pasados al mismo cambio que el link (1.960.000 / 1.228). */
+      lista: "$ 2.950.000", precio: "$ 1.960.000", descuento: "34% OFF", detalle: "6 cuotas sin interés de $ 326.667",
       planes: [
         { boton: "6 cuotas sin interés · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
-        { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" },
         { boton: "💬 Tengo una duda · WhatsApp", pago: "https://wa.link/n2fzz1" }
       ],
-      nota: "En pesos: Mercado Pago, con tarjeta o tu cuenta. En dólares: Hotmart, con tarjeta internacional."
+      nota: "Pagas en pesos con Mercado Pago, con tarjeta o con tu cuenta.",
+      sinDolares: true,
+      ahorro: { valor: "$ 8.786.000", pie: "Con la oferta, cada formación te sale menos de $ 25.000. Y todo lo nuevo entra sin costo." }
     },
     VE: {
       lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o en bolívares: te atendemos por WhatsApp",

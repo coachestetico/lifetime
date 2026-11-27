@@ -137,6 +137,9 @@
     $("precio-detalle").hidden = !r.detalle;
     $("nota").textContent = r.nota || "";
     $("barra-fija-precio").textContent = r.precio;
+    const ahorro = Object.assign({}, regiones.USD.ahorro, r.ahorro);
+    $("ahorro-valor").textContent = ahorro.valor || "";
+    $("ahorro-pie").textContent = ahorro.pie || "";
 
     const planes = $("planes");
     planes.innerHTML = "";
@@ -154,7 +157,7 @@
       planes.appendChild(a);
     });
 
-    $("otro-pais").hidden = regionPropia === "USD";
+    $("otro-pais").hidden = regionPropia === "USD" || regiones[regionPropia].sinDolares || regiones[regionPropia].precio === regiones.USD.precio && regionPropia === "EUR";
     $("otro-pais").textContent = region === "USD" ? `Volver a mi precio (${regiones[regionPropia].precio})` : "¿Pagas desde otro país? Ver el precio en dólares";
 
     /* Dudas: el mismo WhatsApp para todos. Los de pago (cuotas, bolívares) van en los botones de cada país. */
