@@ -18,9 +18,9 @@ const CONFIG = {
      general = dudas (botón flotante y cierre, para todos los países)
      AR / VE = los botones de pago de esos países (6 cuotas con Mercado Pago / bolívares), en "regiones" */
   whatsapp: {
-    general: "https://wa.me/543517702324?text=%C2%A1Hola%21%20Vi%20el%20video%20de%20Lifetime%20y%20tengo%20una%20duda",
-    AR: "https://wa.me/543517702324?text=%C2%A1Hola%21%20Vi%20el%20video%20de%20Lifetime%20y%20quiero%20pagarlo%20en%206%20cuotas%20con%20Mercado%20Pago",
-    VE: "https://wa.me/543517702324?text=%C2%A1Hola%21%20Vi%20el%20video%20de%20Lifetime%20y%20quiero%20pagarlo%20en%20bol%C3%ADvares"
+    general: "https://wa.link/n2fzz1",
+    AR: "https://wa.link/ffmm14",
+    VE: "https://wa.link/hzxp8q"
   },
 
   /* Píxel de Meta: el número del píxel (no es una clave). Vacío = no se carga. */
@@ -46,7 +46,7 @@ const CONFIG = {
     AR: {
       lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF", detalle: "o en 6 cuotas en pesos con Mercado Pago", // PENDIENTE: precio en pesos y link de 6 cuotas
       planes: [
-        { boton: "Pagar en 6 cuotas · Mercado Pago", pago: "https://wa.me/543517702324?text=%C2%A1Hola%21%20Vi%20el%20video%20de%20Lifetime%20y%20quiero%20pagarlo%20en%206%20cuotas%20con%20Mercado%20Pago" }, // PENDIENTE: link de Mercado Pago
+        { boton: "Pagar en 6 cuotas · Mercado Pago", pago: "https://wa.link/ffmm14" }, // PENDIENTE: link de Mercado Pago
         { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
       ],
       nota: "Te pasamos el valor en pesos y el link de las 6 cuotas por WhatsApp."
@@ -54,7 +54,7 @@ const CONFIG = {
     VE: {
       lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF", detalle: "en dólares o en bolívares con Pago Móvil", // PENDIENTE
       planes: [
-        { boton: "Pagar en bolívares · Pago Móvil", pago: "https://wa.me/543517702324?text=%C2%A1Hola%21%20Vi%20el%20video%20de%20Lifetime%20y%20quiero%20pagarlo%20en%20bol%C3%ADvares" },
+        { boton: "Pagar en bolívares · Pago Móvil", pago: "https://wa.link/hzxp8q" },
         { boton: "Pagar en dólares con tarjeta", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
       ],
       nota: "Para bolívares te pasamos el monto y los datos de Pago Móvil por WhatsApp."
