@@ -1,14 +1,14 @@
 /* Todo lo que se cambia está acá: textos de arriba, video, precios, links, cupos y catálogo.
    Lo marcado con PENDIENTE es provisorio hasta tener el precio definitivo. */
 const CONFIG = {
-  titulo: "Tienes el equipo. <em>¿Sabes sacarle todo el provecho?</em>",
-  bajada: "Mira este video antes de comprar tu próxima formación: te muestro cómo dejar de pagar un curso por cada equipo nuevo.",
+  titulo: "Todo para tu carrera, <em>con una sola decisión.</em>",
+  bajada: "Mira este video antes de comprar tu próximo curso: te muestro por qué un curso aislado nunca alcanza y cómo tenerlo todo, para siempre.",
   portada: "assets/img/lifetime-portada.webp",
 
-  /* Video de venta en YouTube (oculto). PENDIENTE: ahora está la clase "Conoce todo sobre Lifetime" de prueba. */
+  /* Video de venta en YouTube (oculto): "LIFETIME by Coach Estético", 11:18. */
   video: {
-    youtube: "tGzlmKQ0LQo",
-    ofertaSegundo: 0          // 0 = la oferta aparece al terminar el video; si no, en este segundo
+    youtube: "1lUDrd1hGZU",
+    ofertaSegundo: 600        // 10:00, cuando dice "mira para abajo"; 0 = la oferta aparece al terminar el video
   },
 
   /* Cupos a este precio: arrancan cada lunes en "total" y bajan durante la semana hasta "minimo". */
@@ -16,7 +16,7 @@ const CONFIG = {
 
   /* WhatsApp de Lifetime (+54 351 770-2324), cada uno con su mensaje ya escrito.
      general = dudas (botón flotante y cierre, para todos los países)
-     AR / VE = los botones de pago de esos países (6 cuotas con Mercado Pago / bolívares), en "regiones" */
+     AR = 6 cuotas por WhatsApp (sin uso: el botón de Argentina va directo a Mercado Pago) · VE = bolívares */
   whatsapp: {
     general: "https://wa.link/n2fzz1",
     AR: "https://wa.link/ffmm14",
@@ -30,32 +30,32 @@ const CONFIG = {
      Cada plan es un botón. Si una región queda sin precio o sin planes, ve la de dólares. */
   regiones: {
     USD: {
-      lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF",       // PENDIENTE: precio definitivo
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF",
       planes: [
-        { boton: "Quiero Lifetime · USD 1.228", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
+        { boton: "Quiero Lifetime · USD 1.228", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
       nota: "Pago seguro por Hotmart. Puedes pagar con tarjeta en cuotas según tu país. El acceso te llega al correo."
     },
     EUR: {
-      lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF", detalle: "≈ € 1.060 · Hotmart te cobra en euros", // PENDIENTE: precio fijo en euros
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "≈ € 1.060 · Hotmart te cobra en euros", // PENDIENTE: precio fijo en euros
       planes: [
-        { boton: "Quiero Lifetime", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
+        { boton: "Quiero Lifetime", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
       nota: "Pago seguro por Hotmart: te muestra el importe en euros antes de pagar. El acceso te llega al correo."
     },
     AR: {
-      lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF", detalle: "o en 6 cuotas en pesos con Mercado Pago", // PENDIENTE: precio en pesos y link de 6 cuotas
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o $ 1.960.000 en pesos: 6 cuotas de $ 326.667 con Mercado Pago",
       planes: [
-        { boton: "Pagar en 6 cuotas · Mercado Pago", pago: "https://wa.link/ffmm14" }, // PENDIENTE: link de Mercado Pago
-        { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
+        { boton: "Pagar en 6 cuotas · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
+        { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
-      nota: "Te pasamos el valor en pesos y el link de las 6 cuotas por WhatsApp."
+      nota: "En pesos: Mercado Pago, con tarjeta o tu cuenta. En dólares: Hotmart, con tarjeta internacional."
     },
     VE: {
-      lista: "USD 1.890", precio: "USD 1.228", descuento: "35% OFF", detalle: "en dólares o en bolívares con Pago Móvil", // PENDIENTE
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "en dólares o en bolívares con Pago Móvil", // PENDIENTE
       planes: [
         { boton: "Pagar en bolívares · Pago Móvil", pago: "https://wa.link/hzxp8q" },
-        { boton: "Pagar en dólares con tarjeta", pago: "https://pay.hotmart.com/T104307778F?off=n1o1fxco&checkoutMode=10" }
+        { boton: "Pagar en dólares con tarjeta", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
       nota: "Para bolívares te pasamos el monto y los datos de Pago Móvil por WhatsApp."
     }
