@@ -37,27 +37,28 @@ const CONFIG = {
       nota: "Pago seguro por Hotmart. Puedes pagar con tarjeta en cuotas según tu país. El acceso te llega al correo."
     },
     EUR: {
-      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "≈ € 1.060 · Hotmart te cobra en euros", // PENDIENTE: precio fijo en euros
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "Hotmart te muestra el importe en euros de tu país",
       planes: [
         { boton: "Quiero Lifetime", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
-      nota: "Pago seguro por Hotmart: te muestra el importe en euros antes de pagar. El acceso te llega al correo."
+      nota: "Pago seguro por Hotmart: ves el importe final en euros antes de pagar. El acceso te llega al correo."
     },
     AR: {
-      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o $ 1.960.000 en pesos: 6 cuotas de $ 326.667 con Mercado Pago",
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o $ 1.960.000 en pesos: 6 cuotas sin interés de $ 326.667 con Mercado Pago",
       planes: [
-        { boton: "Pagar en 6 cuotas · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
-        { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
+        { boton: "6 cuotas sin interés · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
+        { boton: "Pagar con tarjeta internacional", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" },
+        { boton: "💬 Tengo una duda · WhatsApp", pago: "https://wa.link/n2fzz1" }
       ],
       nota: "En pesos: Mercado Pago, con tarjeta o tu cuenta. En dólares: Hotmart, con tarjeta internacional."
     },
     VE: {
-      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "en dólares o en bolívares con Pago Móvil", // PENDIENTE
+      lista: "USD 1.850", precio: "USD 1.228", descuento: "34% OFF", detalle: "o en bolívares: te atendemos por WhatsApp",
       planes: [
-        { boton: "Pagar en bolívares · Pago Móvil", pago: "https://wa.link/hzxp8q" },
+        { boton: "Pagar en bolívares · WhatsApp", pago: "https://wa.link/hzxp8q" },
         { boton: "Pagar en dólares con tarjeta", pago: "https://pay.hotmart.com/T104307778F?off=yji6v19j&checkoutMode=10" }
       ],
-      nota: "Para bolívares te pasamos el monto y los datos de Pago Móvil por WhatsApp."
+      nota: "En bolívares te pasamos el monto y cómo pagar por WhatsApp."
     }
   },
 
