@@ -445,5 +445,8 @@
     fijarPais(select.value);
     evento("visita", { visitas: visitante.visitas, dispositivo, navegador, origen: ORIGEN, zona: zonaHoraria() });
   }
+  // Prueba de precios por país: ?prueba=oferta&pais=AR (o VE, ES, MX...)
+  const paisPrueba = new URLSearchParams(location.search).get("pais");
+  if (PRUEBA && paisPrueba) fijarPais(paisPrueba.toUpperCase());
   if (PRUEBA === "oferta") abrirOferta(false);
 })();
