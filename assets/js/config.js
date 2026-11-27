@@ -50,12 +50,14 @@ const CONFIG = {
     AR: {
       /* Todo en pesos: sin dólares en ningún lado (sinDolares oculta "Ver el precio en dólares").
          Precio regular y catálogo = los valores en USD del video pasados al mismo cambio que el link (1.960.000 / 1.228). */
-      lista: "$ 2.950.000", precio: "$ 1.960.000", descuento: "34% OFF", detalle: "6 cuotas sin interés de $ 326.667",
+      destacado: "12 cuotas sin interés",
+      lista: "$ 2.950.000", precio: "12 × $ 163.333", descuento: "34% OFF", detalle: "SIN INTERÉS · Total $ 1.960.000",
+      barra: "12 × $ 163.333",
       planes: [
-        { boton: "6 cuotas sin interés · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
+        { boton: "12 cuotas sin interés · Mercado Pago", pago: "https://mpago.li/19Eg95Z" },
         { boton: "💬 Tengo una duda · WhatsApp", pago: "https://wa.link/n2fzz1" }
       ],
-      nota: "Pagas en pesos con Mercado Pago, con tarjeta o con tu cuenta.",
+      nota: "Pagas en pesos con Mercado Pago: 12 cuotas sin interés con tu tarjeta.",
       sinDolares: true,
       ahorro: { valor: "$ 8.786.000", pie: "Con la oferta, cada formación te sale menos de $ 25.000. Y todo lo nuevo entra sin costo." }
     },

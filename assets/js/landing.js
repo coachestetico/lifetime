@@ -136,7 +136,10 @@
     $("precio-detalle").textContent = r.detalle || "";
     $("precio-detalle").hidden = !r.detalle;
     $("nota").textContent = r.nota || "";
-    $("barra-fija-precio").textContent = r.precio;
+    $("barra-fija-precio").textContent = r.barra || r.precio;
+    $("precio-destacado").textContent = r.destacado || "";
+    $("precio-destacado").hidden = !r.destacado;
+    $("precio-detalle").classList.toggle("fuerte", Boolean(r.destacado));
     const ahorro = Object.assign({}, regiones.USD.ahorro, r.ahorro);
     $("ahorro-valor").textContent = ahorro.valor || "";
     $("ahorro-pie").textContent = ahorro.pie || "";

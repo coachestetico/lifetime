@@ -299,3 +299,9 @@ body.con-barra .wsp-flotante { bottom: 76px; }
 .beneficios p { margin: 6px 0 0; color: var(--suave); font-size: 14.5px; line-height: 1.45; }
 @media (max-width: 820px) { .beneficios { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 400px) { .beneficios div { padding: 14px; } .beneficios b { font-size: 16px; } }
+
+/* Cuotas sin interés (Argentina): bien a la vista */
+.precio-destacado { display: inline-block; margin: 22px 0 0; padding: 9px 18px; border-radius: 999px; background: #ffd23f; color: #3a0a10; font: 800 16px var(--sans); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.22); animation: late 1.8s ease-in-out infinite; }
+.precio-destacado + .lista { margin-top: 12px; }
+@keyframes late { 50% { box-shadow: 0 0 0 9px rgba(255, 210, 63, 0); } }
+.precio-detalle.fuerte { font-weight: 800; font-size: 17px; color: #ffd23f; letter-spacing: .02em; }
